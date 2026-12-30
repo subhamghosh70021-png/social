@@ -1,0 +1,6 @@
+{
+  "name": "ss-social — Anonymous Campus Community",
+  "description": "A single-college anonymous social interaction platform uniting community feeds, nested discussions, confessions, polls, and transparent moderation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,644 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public anonymous identity visible to the community. Contains zero PII.",
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 28,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "avatarSeed": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "restricted", "suspended"]
+        },
+        "lastHandleChangeAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["handle", "avatarSeed", "bio", "status", "lastHandleChangeAt", "createdAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Strictly isolated private account preferences, PII, and block/mute controls.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "ageConfirmed": {
+          "type": "boolean"
+        },
+        "termsAccepted": {
+          "type": "boolean"
+        },
+        "blockedUids": {
+          "type": "array"
+        },
+        "mutedUids": {
+          "type": "array"
+        },
+        "mutedKeywords": {
+          "type": "array"
+        },
+        "notifInAppReplies": {
+          "type": "boolean"
+        },
+        "notifInAppModeration": {
+          "type": "boolean"
+        },
+        "allowMessageRequests": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "email",
+        "ageConfirmed",
+        "termsAccepted",
+        "blockedUids",
+        "mutedUids",
+        "mutedKeywords",
+        "notifInAppReplies",
+        "notifInAppModeration",
+        "allowMessageRequests",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Community post, confession, image post, meme, or poll.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "type": {
+          "type": "string",
+          "enum": ["post", "confession", "poll", "image"]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "General",
+            "Confessions",
+            "Memes",
+            "Academics",
+            "Campus Life",
+            "Events",
+            "Questions",
+            "Suggestions",
+            "Lost and Found",
+            "Polls"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "isConfession": {
+          "type": "boolean"
+        },
+        "displayAuthor": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "displayAvatar": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "upvotes": {
+          "type": "number"
+        },
+        "downvotes": {
+          "type": "number"
+        },
+        "commentCount": {
+          "type": "number"
+        },
+        "isEdited": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "removed", "deleted"]
+        },
+        "pollQuestion": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "pollOptions": {
+          "type": "array"
+        },
+        "pollTallies": {
+          "type": "array"
+        },
+        "pollTotalVotes": {
+          "type": "number"
+        },
+        "pollMultiple": {
+          "type": "boolean"
+        },
+        "pollEndsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "type",
+        "category",
+        "title",
+        "body",
+        "imageUrl",
+        "imageAlt",
+        "isConfession",
+        "displayAuthor",
+        "displayAvatar",
+        "upvotes",
+        "downvotes",
+        "commentCount",
+        "isEdited",
+        "status",
+        "pollQuestion",
+        "pollOptions",
+        "pollTallies",
+        "pollTotalVotes",
+        "pollMultiple",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Threaded reply up to depth 5 on a post.",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "parentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "depth": {
+          "type": "number"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "displayAuthor": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "displayAvatar": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "upvotes": {
+          "type": "number"
+        },
+        "downvotes": {
+          "type": "number"
+        },
+        "isEdited": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "removed", "deleted"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "postId",
+        "parentId",
+        "depth",
+        "ownerUid",
+        "displayAuthor",
+        "displayAvatar",
+        "body",
+        "upvotes",
+        "downvotes",
+        "isEdited",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Vote": {
+      "title": "Vote",
+      "description": "Single active upvote or downvote per user per post.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "value": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "value", "updatedAt"]
+    },
+    "PollVote": {
+      "title": "PollVote",
+      "description": "Single active poll ballot per user per poll.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "optionIndices": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "optionIndices", "createdAt"]
+    },
+    "SavedPost": {
+      "title": "SavedPost",
+      "description": "User bookmark for a post.",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["postId", "savedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User in-app notification.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["reply", "comment", "moderation", "appeal", "poll", "system"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "targetPostId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["type", "title", "body", "targetPostId", "read", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Safety or policy report submitted for moderation review.",
+      "type": "object",
+      "properties": {
+        "reporterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["post", "comment", "poll", "profile"]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "targetPostId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "targetExcerpt": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["critical", "high", "normal", "low"]
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "escalated", "resolved", "dismissed"]
+        },
+        "moderatorNote": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "resolutionAction": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "assignedModUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reporterUid",
+        "targetType",
+        "targetId",
+        "targetPostId",
+        "targetExcerpt",
+        "category",
+        "priority",
+        "details",
+        "status",
+        "moderatorNote",
+        "resolutionAction",
+        "assignedModUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Appeal": {
+      "title": "Appeal",
+      "description": "Appeal against a moderation decision.",
+      "type": "object",
+      "properties": {
+        "appellantUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "upheld", "reversed"]
+        },
+        "reviewerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "decisionNote": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "appellantUid",
+        "actionId",
+        "reason",
+        "status",
+        "reviewerUid",
+        "decisionNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable moderation and administrative audit trail.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["moderator", "senior_moderator", "admin"]
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "targetType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "previousState": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "newState": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "actorUid",
+        "actorRole",
+        "action",
+        "targetType",
+        "targetId",
+        "reason",
+        "previousState",
+        "newState",
+        "createdAt"
+      ]
+    },
+    "RoleGrant": {
+      "title": "RoleGrant",
+      "description": "Admin-managed role elevation record.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["moderator", "senior_moderator", "admin"]
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public anonymous handles and avatars. Zero PII."
+    },
+    "/userPrivate/{uid}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user account settings, email, block/mute lists."
+    },
+    "/userPrivate/{uid}/savedPosts/{postId}": {
+      "schema": { "$ref": "#/entities/SavedPost" },
+      "description": "Owner's saved bookmarks."
+    },
+    "/userPrivate/{uid}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Owner's in-app notifications."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Public feed posts, confessions, image posts, memes, and polls."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Nested threaded replies up to depth 5."
+    },
+    "/posts/{postId}/votes/{uid}": {
+      "schema": { "$ref": "#/entities/Vote" },
+      "description": "Single active upvote/downvote per user per post."
+    },
+    "/posts/{postId}/pollVotes/{uid}": {
+      "schema": { "$ref": "#/entities/PollVote" },
+      "description": "Single active poll ballot per user per poll."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation reports queue (reporter identity private to mods/owner)."
+    },
+    "/appeals/{appealId}": {
+      "schema": { "$ref": "#/entities/Appeal" },
+      "description": "Appeals submitted against moderation decisions."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable moderation and admin audit logs."
+    },
+    "/roles/{uid}": {
+      "schema": { "$ref": "#/entities/RoleGrant" },
+      "description": "Trusted RBAC role registry writable only by administrators."
+    }
+  }
+}

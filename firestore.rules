@@ -1,0 +1,871 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Global Primitives & RBAC Helpers
+    // ------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified()
+        && request.auth.token.email == 'subhamghosh70021@gmail.com';
+    }
+
+    function hasRoleDoc() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid));
+    }
+
+    function userRole() {
+      return hasRoleDoc()
+        ? get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role
+        : 'user';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerified() && userRole() == 'admin');
+    }
+
+    function isSeniorMod() {
+      return isAdmin()
+        || (isVerified() && userRole() == 'senior_moderator');
+    }
+
+    function isMod() {
+      return isSeniorMod()
+        || (isVerified() && userRole() == 'moderator');
+    }
+
+    function isActiveProfile(uid) {
+      return !exists(/databases/$(database)/documents/profiles/$(uid))
+        || get(/databases/$(database)/documents/profiles/$(uid)).data.status != 'suspended';
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 128));
+    }
+
+    function isBoundedIntList(arr, minLen, maxLen) {
+      return arr is list
+        && arr.size() >= minLen
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is int && arr[0] >= 0));
+    }
+
+    function isAllowedCategory(cat) {
+      return cat in [
+        'General',
+        'Confessions',
+        'Memes',
+        'Academics',
+        'Campus Life',
+        'Events',
+        'Questions',
+        'Suggestions',
+        'Lost and Found',
+        'Polls'
+      ];
+    }
+
+    function isAllowedPostType(t) {
+      return t in ['post', 'confession', 'poll', 'image'];
+    }
+
+    function isValidPostStatus(s) {
+      return s in ['active', 'removed', 'deleted'];
+    }
+
+    function isValidReportPriority(p) {
+      return p in ['critical', 'high', 'normal', 'low'];
+    }
+
+    function isValidReportStatus(s) {
+      return s in ['pending', 'escalated', 'resolved', 'dismissed'];
+    }
+
+    function isValidAppealStatus(s) {
+      return s in ['pending', 'upheld', 'reversed'];
+    }
+
+    // ------------------------------------------------------------------
+    // Validation Blueprints
+    // ------------------------------------------------------------------
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll(['handle', 'avatarSeed', 'bio', 'status', 'lastHandleChangeAt', 'createdAt'])
+        && data.keys().hasOnly(['handle', 'avatarSeed', 'bio', 'status', 'lastHandleChangeAt', 'createdAt'])
+        && data.handle is string
+        && data.handle.size() >= 3
+        && data.handle.size() <= 28
+        && data.handle.matches('^[a-zA-Z0-9_]+$')
+        && data.avatarSeed is string
+        && data.avatarSeed.size() >= 2
+        && data.avatarSeed.size() <= 40
+        && data.bio is string
+        && data.bio.size() <= 240
+        && data.status in ['active', 'restricted', 'suspended']
+        && data.lastHandleChangeAt is timestamp
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll([
+          'email',
+          'ageConfirmed',
+          'termsAccepted',
+          'blockedUids',
+          'mutedUids',
+          'mutedKeywords',
+          'notifInAppReplies',
+          'notifInAppModeration',
+          'allowMessageRequests',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'ageConfirmed',
+          'termsAccepted',
+          'blockedUids',
+          'mutedUids',
+          'mutedKeywords',
+          'notifInAppReplies',
+          'notifInAppModeration',
+          'allowMessageRequests',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.email is string
+        && data.email.size() <= 160
+        && data.ageConfirmed is bool
+        && data.termsAccepted is bool
+        && isBoundedStringList(data.blockedUids, 100)
+        && isBoundedStringList(data.mutedUids, 100)
+        && isBoundedStringList(data.mutedKeywords, 50)
+        && data.notifInAppReplies is bool
+        && data.notifInAppModeration is bool
+        && data.allowMessageRequests is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPost(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'type',
+          'category',
+          'title',
+          'body',
+          'imageUrl',
+          'imageAlt',
+          'isConfession',
+          'displayAuthor',
+          'displayAvatar',
+          'upvotes',
+          'downvotes',
+          'commentCount',
+          'isEdited',
+          'status',
+          'pollQuestion',
+          'pollOptions',
+          'pollTallies',
+          'pollTotalVotes',
+          'pollMultiple',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'type',
+          'category',
+          'title',
+          'body',
+          'imageUrl',
+          'imageAlt',
+          'isConfession',
+          'displayAuthor',
+          'displayAvatar',
+          'upvotes',
+          'downvotes',
+          'commentCount',
+          'isEdited',
+          'status',
+          'pollQuestion',
+          'pollOptions',
+          'pollTallies',
+          'pollTotalVotes',
+          'pollMultiple',
+          'pollEndsAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && isAllowedPostType(data.type)
+        && isAllowedCategory(data.category)
+        && data.title is string
+        && data.title.size() <= 150
+        && data.body is string
+        && data.body.size() <= 10000
+        && data.imageUrl is string
+        && data.imageUrl.size() <= 500
+        && data.imageAlt is string
+        && data.imageAlt.size() <= 200
+        && data.isConfession is bool
+        && data.displayAuthor is string
+        && data.displayAuthor.size() >= 2
+        && data.displayAuthor.size() <= 32
+        && data.displayAvatar is string
+        && data.displayAvatar.size() >= 2
+        && data.displayAvatar.size() <= 40
+        && (data.isConfession == false || (data.displayAuthor == 'Anonymous Confession' && data.displayAvatar == 'mask'))
+        && data.upvotes is int
+        && data.upvotes >= 0
+        && data.downvotes is int
+        && data.downvotes >= 0
+        && data.commentCount is int
+        && data.commentCount >= 0
+        && data.isEdited is bool
+        && isValidPostStatus(data.status)
+        && data.pollQuestion is string
+        && data.pollQuestion.size() <= 300
+        && isBoundedStringList(data.pollOptions, 10)
+        && isBoundedIntList(data.pollTallies, 0, 10)
+        && data.pollTotalVotes is int
+        && data.pollTotalVotes >= 0
+        && data.pollMultiple is bool
+        && (!('pollEndsAt' in data) || data.pollEndsAt == null || data.pollEndsAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidComment(data, postId) {
+      return data.keys().hasAll([
+          'postId',
+          'parentId',
+          'depth',
+          'ownerUid',
+          'displayAuthor',
+          'displayAvatar',
+          'body',
+          'upvotes',
+          'downvotes',
+          'isEdited',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'postId',
+          'parentId',
+          'depth',
+          'ownerUid',
+          'displayAuthor',
+          'displayAvatar',
+          'body',
+          'upvotes',
+          'downvotes',
+          'isEdited',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.postId == postId
+        && data.parentId is string
+        && data.parentId.size() <= 128
+        && data.depth is int
+        && data.depth >= 0
+        && data.depth <= 4
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.displayAuthor is string
+        && data.displayAuthor.size() >= 2
+        && data.displayAuthor.size() <= 32
+        && data.displayAvatar is string
+        && data.displayAvatar.size() >= 2
+        && data.displayAvatar.size() <= 40
+        && data.body is string
+        && data.body.size() >= 1
+        && data.body.size() <= 3000
+        && data.upvotes is int
+        && data.upvotes >= 0
+        && data.downvotes is int
+        && data.downvotes >= 0
+        && data.isEdited is bool
+        && isValidPostStatus(data.status)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVote(data, uid) {
+      return data.keys().hasAll(['userId', 'value', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'value', 'updatedAt'])
+        && data.userId == uid
+        && (data.value == 1 || data.value == -1 || data.value == 0)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPollVote(data, uid) {
+      return data.keys().hasAll(['userId', 'optionIndices', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'optionIndices', 'createdAt'])
+        && data.userId == uid
+        && isBoundedIntList(data.optionIndices, 1, 10)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedPost(data, postId) {
+      return data.keys().hasAll(['postId', 'savedAt'])
+        && data.keys().hasOnly(['postId', 'savedAt'])
+        && data.postId == postId
+        && data.savedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['type', 'title', 'body', 'targetPostId', 'read', 'createdAt'])
+        && data.keys().hasOnly(['type', 'title', 'body', 'targetPostId', 'read', 'createdAt'])
+        && data.type in ['reply', 'comment', 'moderation', 'appeal', 'poll', 'system']
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.body is string
+        && data.body.size() <= 300
+        && data.targetPostId is string
+        && data.targetPostId.size() <= 128
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll([
+          'reporterUid',
+          'targetType',
+          'targetId',
+          'targetPostId',
+          'targetExcerpt',
+          'category',
+          'priority',
+          'details',
+          'status',
+          'moderatorNote',
+          'resolutionAction',
+          'assignedModUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'reporterUid',
+          'targetType',
+          'targetId',
+          'targetPostId',
+          'targetExcerpt',
+          'category',
+          'priority',
+          'details',
+          'status',
+          'moderatorNote',
+          'resolutionAction',
+          'assignedModUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.reporterUid is string
+        && data.reporterUid.size() >= 1
+        && data.reporterUid.size() <= 128
+        && data.targetType in ['post', 'comment', 'poll', 'profile']
+        && data.targetId is string
+        && data.targetId.size() >= 1
+        && data.targetId.size() <= 128
+        && data.targetPostId is string
+        && data.targetPostId.size() <= 128
+        && data.targetExcerpt is string
+        && data.targetExcerpt.size() <= 300
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 80
+        && isValidReportPriority(data.priority)
+        && data.details is string
+        && data.details.size() <= 1000
+        && isValidReportStatus(data.status)
+        && data.moderatorNote is string
+        && data.moderatorNote.size() <= 1000
+        && data.resolutionAction is string
+        && data.resolutionAction.size() <= 120
+        && data.assignedModUid is string
+        && data.assignedModUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppeal(data) {
+      return data.keys().hasAll([
+          'appellantUid',
+          'actionId',
+          'reason',
+          'status',
+          'reviewerUid',
+          'decisionNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'appellantUid',
+          'actionId',
+          'reason',
+          'status',
+          'reviewerUid',
+          'decisionNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.appellantUid is string
+        && data.appellantUid.size() >= 1
+        && data.appellantUid.size() <= 128
+        && data.actionId is string
+        && data.actionId.size() >= 1
+        && data.actionId.size() <= 128
+        && data.reason is string
+        && data.reason.size() >= 5
+        && data.reason.size() <= 1500
+        && isValidAppealStatus(data.status)
+        && data.reviewerUid is string
+        && data.reviewerUid.size() <= 128
+        && data.decisionNote is string
+        && data.decisionNote.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'actorUid',
+          'actorRole',
+          'action',
+          'targetType',
+          'targetId',
+          'reason',
+          'previousState',
+          'newState',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'actorUid',
+          'actorRole',
+          'action',
+          'targetType',
+          'targetId',
+          'reason',
+          'previousState',
+          'newState',
+          'createdAt'
+        ])
+        && data.actorUid is string
+        && data.actorUid.size() >= 1
+        && data.actorUid.size() <= 128
+        && data.actorRole in ['moderator', 'senior_moderator', 'admin']
+        && data.action is string
+        && data.action.size() >= 1
+        && data.action.size() <= 120
+        && data.targetType is string
+        && data.targetType.size() >= 1
+        && data.targetType.size() <= 40
+        && data.targetId is string
+        && data.targetId.size() >= 1
+        && data.targetId.size() <= 128
+        && data.reason is string
+        && data.reason.size() <= 500
+        && data.previousState is string
+        && data.previousState.size() <= 120
+        && data.newState is string
+        && data.newState.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRoleGrant(data) {
+      return data.keys().hasAll(['role', 'grantedAt'])
+        && data.keys().hasOnly(['role', 'grantedAt'])
+        && data.role in ['moderator', 'senior_moderator', 'admin']
+        && data.grantedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Public Anonymous Profiles (Zero PII)
+    // ------------------------------------------------------------------
+    match /profiles/{uid} {
+      allow get: if isValidId(uid);
+      allow list: if false;
+      allow create: if isVerified()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidPublicProfile(incoming())
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().lastHandleChangeAt == request.time;
+      allow update: if isVerified()
+        && isValidId(uid)
+        && isValidPublicProfile(incoming())
+        && incoming().createdAt == existing().createdAt
+        && (incoming().lastHandleChangeAt == existing().lastHandleChangeAt || incoming().lastHandleChangeAt == request.time)
+        && (
+          (
+            isOwner(uid)
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['bio', 'avatarSeed', 'handle', 'lastHandleChangeAt'])
+          )
+          || (
+            isMod()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+          )
+          || isAdmin()
+        );
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Strictly Isolated Private Account Data (PII)
+    // ------------------------------------------------------------------
+    match /userPrivate/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if false;
+      allow create: if isVerified()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidUserPrivate(incoming())
+        && incoming().ageConfirmed == true
+        && incoming().termsAccepted == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(uid)
+        && isValidUserPrivate(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'blockedUids',
+              'mutedUids',
+              'mutedKeywords',
+              'notifInAppReplies',
+              'notifInAppModeration',
+              'allowMessageRequests',
+              'updatedAt'
+            ])
+          )
+          || isAdmin()
+        );
+      allow delete: if isOwner(uid) || isAdmin();
+
+      match /savedPosts/{postId} {
+        allow get: if isValidId(uid) && isValidId(postId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow create: if isVerified()
+          && isValidId(uid)
+          && isValidId(postId)
+          && isOwner(uid)
+          && isValidSavedPost(incoming(), postId)
+          && incoming().savedAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(uid) && isValidId(postId) && isOwner(uid);
+      }
+
+      match /notifications/{notifId} {
+        allow get: if isValidId(uid) && isValidId(notifId) && (isOwner(uid) || isAdmin());
+        allow list: if isValidId(uid) && (isOwner(uid) || isAdmin());
+        allow create: if isVerified()
+          && isValidId(uid)
+          && isValidId(notifId)
+          && isValidNotification(incoming())
+          && incoming().read == false
+          && incoming().createdAt == request.time
+          && (isOwner(uid) || isMod());
+        allow update: if isVerified()
+          && isValidId(uid)
+          && isValidId(notifId)
+          && isValidNotification(incoming())
+          && incoming().createdAt == existing().createdAt
+          && isOwner(uid)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+        allow delete: if isVerified() && isValidId(uid) && isValidId(notifId) && (isOwner(uid) || isAdmin());
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Public Feed Posts, Confessions, Image Posts, Polls
+    // ------------------------------------------------------------------
+    match /posts/{postId} {
+      allow get: if isValidId(postId) && (existing().status == 'active' || isMod() || (isSignedIn() && existing().ownerUid == request.auth.uid));
+      allow list: if existing().status == 'active' || isMod();
+      allow create: if isVerified()
+        && isValidId(postId)
+        && isActiveProfile(request.auth.uid)
+        && isValidPost(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().upvotes == 0
+        && incoming().downvotes == 0
+        && incoming().commentCount == 0
+        && incoming().isEdited == false
+        && incoming().status == 'active'
+        && incoming().pollTotalVotes == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(postId)
+        && isActiveProfile(request.auth.uid)
+        && isValidPost(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isMod()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          || (
+            existing().status == 'active'
+            && existing().ownerUid == request.auth.uid
+            && incoming().isConfession == existing().isConfession
+            && incoming().displayAuthor == existing().displayAuthor
+            && incoming().displayAvatar == existing().displayAvatar
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'isEdited', 'status', 'updatedAt'])
+          )
+          || (
+            existing().status == 'active'
+            && existing().ownerUid != request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['upvotes', 'downvotes', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/posts/$(postId)/votes/$(request.auth.uid))
+          )
+          || (
+            existing().status == 'active'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['commentCount', 'updatedAt'])
+            && incoming().commentCount == existing().commentCount + 1
+          )
+          || (
+            existing().status == 'active'
+            && existing().type == 'poll'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['pollTallies', 'pollTotalVotes', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/posts/$(postId)/pollVotes/$(request.auth.uid))
+          )
+        );
+      allow delete: if isAdmin();
+
+      // Threaded Comments (max 5 levels: depth 0..4)
+      match /comments/{commentId} {
+        allow get: if isValidId(postId) && isValidId(commentId) && (existing().status == 'active' || isMod() || (isSignedIn() && existing().ownerUid == request.auth.uid));
+        allow list: if isValidId(postId) && (existing().status == 'active' || existing().status == 'deleted' || isMod());
+        allow create: if isVerified()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && isActiveProfile(request.auth.uid)
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && isValidComment(incoming(), postId)
+          && incoming().ownerUid == request.auth.uid
+          && incoming().upvotes == 0
+          && incoming().downvotes == 0
+          && incoming().isEdited == false
+          && incoming().status == 'active'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && isValidComment(incoming(), postId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().postId == existing().postId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin()
+            || (isMod() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+            || (
+              existing().status == 'active'
+              && existing().ownerUid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['body', 'isEdited', 'status', 'updatedAt'])
+            )
+            || (
+              existing().status == 'active'
+              && existing().ownerUid != request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['upvotes', 'downvotes', 'updatedAt'])
+            )
+          );
+        allow delete: if isAdmin();
+      }
+
+      // Single Active Vote per User per Post
+      match /votes/{uid} {
+        allow get: if isValidId(postId) && isValidId(uid) && isOwner(uid);
+        allow list: if false;
+        allow create: if isVerified()
+          && isValidId(postId)
+          && isValidId(uid)
+          && isOwner(uid)
+          && isActiveProfile(uid)
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && get(/databases/$(database)/documents/posts/$(postId)).data.ownerUid != uid
+          && isValidVote(incoming(), uid)
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(postId)
+          && isValidId(uid)
+          && isOwner(uid)
+          && isValidVote(incoming(), uid)
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time;
+        allow delete: if isVerified() && isValidId(postId) && isValidId(uid) && isOwner(uid);
+      }
+
+      // Single Active Poll Vote per User per Poll
+      match /pollVotes/{uid} {
+        allow get: if isValidId(postId) && isValidId(uid) && isOwner(uid);
+        allow list: if false;
+        allow create: if isVerified()
+          && isValidId(postId)
+          && isValidId(uid)
+          && isOwner(uid)
+          && isActiveProfile(uid)
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && isValidPollVote(incoming(), uid)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Moderation Reports Queue (Reporter Privacy Enforced)
+    // ------------------------------------------------------------------
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && (isMod() || (isSignedIn() && existing().reporterUid == request.auth.uid));
+      allow list: if isMod() || (isSignedIn() && existing().reporterUid == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(reportId)
+        && isActiveProfile(request.auth.uid)
+        && isValidReport(incoming())
+        && incoming().reporterUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().moderatorNote == ''
+        && incoming().resolutionAction == ''
+        && incoming().assignedModUid == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(reportId)
+        && isValidReport(incoming())
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isMod()
+            && !(existing().status in ['resolved', 'dismissed'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'moderatorNote', 'resolutionAction', 'assignedModUid', 'priority', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Moderation Appeals
+    // ------------------------------------------------------------------
+    match /appeals/{appealId} {
+      allow get: if isValidId(appealId) && (isSeniorMod() || (isSignedIn() && existing().appellantUid == request.auth.uid));
+      allow list: if isSeniorMod() || (isSignedIn() && existing().appellantUid == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(appealId)
+        && isValidAppeal(incoming())
+        && incoming().appellantUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().reviewerUid == ''
+        && incoming().decisionNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(appealId)
+        && isValidAppeal(incoming())
+        && incoming().appellantUid == existing().appellantUid
+        && incoming().actionId == existing().actionId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isSeniorMod()
+            && existing().status == 'pending'
+            && existing().appellantUid != request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewerUid', 'decisionNote', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Immutable Moderation & Admin Audit Logs
+    // ------------------------------------------------------------------
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isMod();
+      allow list: if isMod();
+      allow create: if isVerified()
+        && isValidId(logId)
+        && isMod()
+        && isValidAuditLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Trusted RBAC Role Registry (Admin Write Only)
+    // ------------------------------------------------------------------
+    match /roles/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(uid)
+        && isValidRoleGrant(incoming())
+        && incoming().grantedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(uid)
+        && isValidRoleGrant(incoming())
+        && incoming().grantedAt == request.time;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+  }
+}

@@ -1,0 +1,2042 @@
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+Anonymous College Social Interaction Platform
+
+Version: 3.0
+Status: Final Consolidated Product Requirements
+Product Category: Anonymous Social Networking Platform
+Platform: Responsive Web Application
+Primary Market: One College
+Initial Jurisdiction: India
+Target Users: College students and other eligible users interested in the college community
+Document Audience: Product Owner, UI/UX Designers, Frontend Developers, Backend Developers, QA Engineers, Security Engineers and Moderators.
+
+1. PRODUCT OVERVIEW
+1.1 Product Description
+
+The product is an anonymous social interaction platform built around a single college community.
+
+It provides a digital space where people can freely express thoughts, share experiences, discuss campus life, post confessions, share memes, participate in polls, ask questions, and interact with others without revealing their real-world identities.
+
+Anyone can browse public content without creating an account.
+
+However, registration and email verification are mandatory for participation.
+
+Users interact through system-generated anonymous identities. Their real names, email addresses, and private account information must never be displayed publicly.
+
+The platform will be designed exclusively around one college. It will not support multiple college communities, college switching, or inter-college feeds.
+
+Important registration policy: College email verification and student ID verification are not required. Users can register using any valid, non-disposable email address.
+
+College affiliation is therefore assumed from the platform's intended audience, not verified by the platform.
+
+1.2 Core Philosophy
+
+"Everyone can observe. Only registered users can participate. Everyone remains anonymous."
+
+The platform must maintain the following principle:
+
+Freedom of expression without freedom to harass.
+
+1.3 Primary Objectives
+Create a safe anonymous community for college-related interactions.
+Allow users to express themselves without revealing real identities.
+Encourage discussions about campus life and college experiences.
+Support confessions, memes, discussions, polls and casual conversations.
+Protect users from harassment, bullying, doxxing and intimidation.
+Maintain fair and transparent moderation.
+Prevent spam, automated abuse and coordinated manipulation.
+Provide a simple and engaging browsing experience.
+Protect private user information.
+Establish a scalable architecture for future improvements.
+1.4 Product Success Philosophy
+
+The platform should not optimize exclusively for engagement.
+
+More posts, comments, votes and active users do not automatically mean a healthier community.
+
+The platform must optimize for:
+
+Meaningful interactions.
+User trust.
+Privacy.
+Community safety.
+Moderation fairness.
+Healthy participation.
+Long-term retention.
+2. PLATFORM SCOPE
+2.1 Single-College Architecture
+
+The application will serve one specific college.
+
+All registered users will participate in the same central community.
+
+There will be no:
+
+Multiple college selection.
+College switching.
+College-specific subcommunities.
+Inter-college feeds.
+College verification systems.
+Student ID verification.
+College email verification.
+Multiple college administrators.
+
+The college name and branding can be used in the platform interface, subject to appropriate authorization for institutional branding.
+
+The platform must not imply that it is officially operated or endorsed by the college unless permission has been obtained.
+
+2.2 Registration Eligibility
+
+Users may register using:
+
+Gmail.
+Outlook.
+Yahoo.
+Other legitimate email providers.
+Personal email domains.
+
+Requirements:
+
+Email verification is mandatory.
+Disposable email domains must be blocked.
+College email addresses are not mandatory.
+Student ID is not collected.
+The system must not claim to verify enrollment.
+
+The registration page must explain that the platform is intended for the college community but does not verify whether an account holder is an enrolled student.
+
+2.3 Public and Registered Access
+Feature	Guest	Registered user
+Browse posts	Yes	Yes
+Read comments	Yes	Yes
+Search posts	Yes	Yes
+View trending posts	Yes	Yes
+Create posts	No	Yes
+Comment	No	Yes
+Reply	No	Yes
+Upvote/downvote	No	Yes
+Create polls	No	Yes
+Vote in polls	No	Yes
+Report content	No	Yes
+Block users	No	Yes
+Send messages	No	Yes, when enabled
+Save posts	No	Yes
+
+Guests attempting to interact with content must receive a registration prompt.
+
+3. USER ROLES AND PERMISSIONS
+
+The system must support the following roles.
+
+3.1 Guest
+
+Guests can:
+
+Browse public posts.
+Read comments.
+View trending discussions.
+Search public content.
+View poll results.
+Browse categories.
+
+Guests cannot participate in community interactions.
+
+3.2 Registered User
+
+Registered users can:
+
+Create posts.
+Comment and reply.
+Upvote and downvote.
+Create polls.
+Vote in polls.
+Create confessions.
+Upload supported images.
+Report inappropriate content.
+Block and mute accounts.
+Edit and delete their own content.
+Save posts.
+Manage notifications.
+Appeal moderation decisions.
+Manage their account.
+3.3 Moderator
+
+Moderators can:
+
+Review reported content.
+View relevant conversation context.
+Remove violating content.
+Issue warnings.
+Apply temporary restrictions within their permission level.
+Suspend accounts when authorized.
+Escalate critical reports.
+Review previous moderation history.
+Add internal case notes.
+
+Moderators must not have unrestricted access to private account information.
+
+3.4 Senior Moderator
+
+Senior moderators can:
+
+Review moderator decisions.
+Handle escalated cases.
+Review appeals independently.
+Manage moderation queues.
+Review moderator performance.
+Apply higher-level restrictions.
+Investigate moderator misconduct.
+3.5 Administrator
+
+Administrators have platform-wide permissions.
+
+They can:
+
+Manage users.
+Manage moderators.
+Manage senior moderators.
+Configure platform rules.
+Configure rate limits.
+Manage categories.
+Publish official platform announcements.
+Review security incidents.
+Manage account recovery escalations.
+Access restricted user information when necessary and authorized.
+
+Administrative activities must be logged.
+
+3.6 Permission Separation
+
+Permissions must follow role-based access control.
+
+No moderator should be able to:
+
+Change their own permissions.
+Delete audit records.
+Access password hashes through the application.
+View user emails without authorization.
+Review an appeal against their own decision.
+
+Sensitive actions must require additional authorization.
+
+4. AUTHENTICATION AND ACCOUNT MANAGEMENT
+4.1 Registration Requirements
+
+Registration must require:
+
+Email address.
+Password.
+Email verification.
+Acceptance of Terms of Service.
+Acceptance of Privacy Policy.
+Confirmation of age eligibility.
+Generation of an anonymous identity.
+
+Users must not be required to provide:
+
+Real name.
+College email.
+Student ID.
+Phone number.
+Roll number.
+Department.
+Class or section.
+
+Optional profile information must not be required for registration.
+
+4.2 Email Verification
+
+Email verification is mandatory.
+
+Requirements:
+
+Send a six-digit OTP or verification link.
+OTP validity: 10 minutes.
+Maximum three OTP requests per 15 minutes.
+Limit verification attempts.
+Apply cooldown after repeated failures.
+Use single-use verification tokens.
+Ensure email addresses are unique.
+Prevent account activation before verification.
+
+The system must block known disposable email domains.
+
+Disposable email detection must use:
+
+An updated domain blocklist.
+An email validation service where appropriate.
+Domain-level checks.
+Configurable administrative rules.
+
+Email verification only confirms access to an email address.
+
+It does not establish the user's real-world identity or college enrollment.
+
+4.3 Password Security
+
+Recommended requirements:
+
+Minimum 12 characters.
+Allow long passphrases.
+Do not require arbitrary uppercase, lowercase and symbol combinations.
+Block known compromised passwords where feasible.
+Store passwords using Argon2id or an equivalent secure password hashing algorithm.
+Never store plaintext passwords.
+Never log passwords.
+Use secure password reset tokens.
+Expire reset tokens after use or after a short validity period.
+4.4 Login Protection
+
+Implement:
+
+Login rate limiting.
+Progressive delays for repeated failures.
+Credential-stuffing detection.
+Secure session cookies.
+Session expiration.
+Logout from individual sessions.
+Logout from all devices.
+Session invalidation after password reset.
+Suspicious login notifications.
+Optional MFA in a later phase.
+
+Login errors must not reveal whether an email address exists.
+
+4.5 Account Recovery
+
+Users must be able to:
+
+Reset forgotten passwords.
+Recover accounts using verified email.
+Change email addresses.
+Verify new email addresses.
+View active sessions.
+Revoke unknown sessions.
+Contact support for recovery problems.
+
+Email changes must require verification of the new email address.
+
+4.6 Multiple Accounts
+
+The platform cannot reliably guarantee one account per human without stronger identity verification.
+
+Therefore:
+
+Every account must have a unique email.
+Automated registrations must be restricted.
+Suspicious account creation patterns must be detected.
+Ban evasion must be investigated using multiple signals.
+Shared IP addresses must not automatically establish that accounts belong to one person.
+Account-linking information must never be displayed publicly.
+5. ANONYMOUS IDENTITY SYSTEM
+5.1 Identity Generation
+
+Every account must receive a system-generated anonymous username.
+
+Example:
+
+SilentFox42
+MidnightOtter17
+CuriousPanda83
+HiddenRaven29
+
+Users may select an available generated username or request another suggestion.
+
+The system must prevent usernames containing:
+
+Real names where used for impersonation or identity disclosure.
+Email addresses.
+Phone numbers.
+Offensive terms.
+URLs.
+Impersonation of other users.
+Attempts to impersonate college staff or administrators.
+5.2 Identity Consistency
+
+Because the platform serves one college, each account will have one persistent anonymous identity.
+
+The same identity must appear across normal posts, comments and replies.
+
+Example:
+
+A user with the anonymous identity SilentFox42 will appear as SilentFox42 whenever they participate normally.
+
+This provides conversational continuity and helps users recognize ongoing discussions.
+
+5.3 Username Changes
+
+Users may change their anonymous username once every 30 days.
+
+Requirements:
+
+New usernames must pass validation.
+Previous moderation history must remain associated with the internal account.
+Existing blocks and mutes must continue working.
+The old and new usernames must not be publicly linked.
+Username changes must be logged internally.
+5.4 Confession Identity
+
+Confessions must use a separate anonymous identity presentation.
+
+Example:
+
+Normal post:
+
+SilentFox42
+
+Confession:
+
+Anonymous Confession
+
+The confession must not display:
+
+The normal username.
+The user's profile link.
+The user's public post history.
+A unique badge that identifies the author.
+
+The backend must maintain an internal association between the confession and its author for legitimate moderation and safety purposes.
+
+Confession anonymity must not be marketed as absolute anonymity.
+
+5.5 Anonymous Profiles
+
+Public profiles may show:
+
+Anonymous username.
+Generated avatar.
+Optional anonymous biography.
+Public posts.
+Public comments where appropriate.
+
+Public profiles must never display:
+
+Real names.
+Emails.
+Phone numbers.
+IP addresses.
+Login information.
+Internal account IDs.
+Password information.
+Security history.
+Private moderation history.
+
+Public follower counts will not be supported.
+
+5.6 Privacy Limitation
+
+The platform must distinguish between:
+
+Public anonymity: Other users cannot see the account holder's real identity.
+
+Internal accountability: Authorized systems can associate content with an internal account for moderation, security and lawful obligations.
+
+The Privacy Policy must explain this distinction.
+
+6. CONTENT CREATION AND MANAGEMENT
+6.1 Supported Content Types
+
+The platform must support:
+
+Text posts.
+Confessions.
+Memes.
+Image posts.
+Polls.
+Academic discussions.
+Campus-related discussions.
+General discussions.
+
+Video and audio support are outside the initial MVP scope.
+
+6.2 Categories
+
+Initial categories:
+
+General.
+Confessions.
+Memes.
+Academics.
+Campus Life.
+Events.
+Questions.
+Suggestions.
+Lost and Found.
+Polls.
+
+Administrators may add, remove or modify categories.
+
+Categories must not be used to create separate user communities.
+
+6.3 Content Limits
+
+Initial recommended limits:
+
+Content	Maximum
+Post title	150 characters
+Post body	10,000 characters
+Comment	3,000 characters
+Reply	3,000 characters
+Poll question	300 characters
+Poll options	2–10
+Image uploads per post	5
+Individual image size	10 MB
+
+All limits must be configurable.
+
+6.4 Post Editing
+
+Users can edit their own posts.
+
+Requirements:
+
+Display an edited indicator.
+Preserve original publication time.
+Maintain internal revision history.
+Do not display private revision history publicly.
+Allow moderators to review relevant revisions during investigations.
+Prevent unauthorized editing.
+6.5 Post Deletion
+
+Users can delete their own posts.
+
+Requirements:
+
+Immediately remove deleted posts from public feeds.
+Remove deleted posts from public search results.
+Prevent public API access to deleted content.
+Handle comments and replies consistently.
+Preserve necessary moderation records only under an appropriate retention policy.
+Do not restore deleted content automatically.
+
+If a post has comments, the system may retain a neutral deleted-post placeholder to preserve discussion structure, without exposing the deleted text.
+
+6.6 Draft Posts
+
+Users should be able to save drafts.
+
+Drafts must:
+
+Be private to their owner.
+Never appear in public search.
+Never appear in feeds.
+Be editable before publication.
+Be deletable by the owner.
+6.7 Media Uploads
+
+The MVP should support JPEG, PNG and WebP images.
+
+Requirements:
+
+Maximum five images per post.
+Maximum 10 MB per image.
+Validate actual file type.
+Re-encode images.
+Remove EXIF and GPS metadata.
+Scan uploaded files.
+Reject executable files.
+Use controlled object storage.
+Prevent access to quarantined files.
+Generate thumbnails.
+Provide image alt text where appropriate.
+
+Original image metadata must not be publicly accessible.
+
+6.8 Duplicate Content
+
+The system should identify:
+
+Repeated identical posts.
+Repeated promotional content.
+Mass posting.
+Repeated malicious links.
+
+Harmless reposting must not automatically result in account punishment.
+
+Suspicious cases should be flagged for review.
+
+7. COMMENTS AND REPLIES
+7.1 Comment Features
+
+Users can:
+
+Comment on posts.
+Reply to comments.
+Edit their comments.
+Delete their comments.
+Upvote comments.
+Downvote comments.
+Report comments.
+Sort comment sections.
+7.2 Reply Structure
+
+Maximum nested reply depth: Five levels.
+
+Deeper discussions must use a continuation or flatter thread structure.
+
+Users must be able to:
+
+Collapse threads.
+Expand threads.
+View newest comments.
+View oldest comments.
+View popular comments.
+7.3 Deleted Comments
+
+Deleted comments must not expose their original content.
+
+A neutral placeholder may be displayed where required to preserve discussion structure.
+
+7.4 Interaction Rules
+Users cannot vote on their own comments.
+Users cannot interact with deleted content.
+One active vote per account per item.
+Users can change or remove their votes.
+Repeated unwanted interactions must be restricted.
+8. VOTING SYSTEM
+8.1 Voting Features
+
+Users can:
+
+Upvote posts.
+Downvote posts.
+Upvote comments.
+Downvote comments.
+Change their votes.
+Remove their votes.
+8.2 Voting Rules
+Guests cannot vote.
+Users can cast one active vote per item.
+Users cannot vote on their own content.
+Suspended accounts cannot vote.
+Votes on removed content must not contribute to rankings.
+Users may change their votes.
+Voting actions must be recorded securely.
+8.3 Vote Manipulation Prevention
+
+Detect suspicious patterns such as:
+
+Abnormally high voting frequency.
+Coordinated voting.
+Newly created account clusters.
+Automated voting.
+Repeated voting patterns designed to manipulate rankings.
+
+Use risk-based review.
+
+Do not automatically punish users based solely on shared IP addresses or devices.
+
+8.4 Reputation
+
+The platform must not have public follower counts or public popularity scores for individual accounts.
+
+Content popularity must remain separate from account reputation.
+
+Private enforcement records must not be displayed publicly.
+
+9. FEED AND DISCOVERY
+9.1 Main Feed
+
+The main feed must provide:
+
+Latest posts.
+Popular posts.
+Trending posts.
+Confessions.
+Memes.
+Academic discussions.
+Campus discussions.
+Polls.
+
+All categories belong to the same central college community.
+
+9.2 Feed Sorting
+
+Three primary sorting modes:
+
+Latest
+
+Posts are ordered by publication time.
+
+Popular
+
+Posts are ranked using:
+
+Upvotes.
+Downvotes.
+Comment activity.
+Recency.
+Engagement quality.
+Trending
+
+Trending posts are ranked using:
+
+Recent engagement.
+Vote velocity.
+Comment activity.
+Content freshness.
+Spam and manipulation signals.
+9.3 Ranking Safeguards
+
+Ranking algorithms must:
+
+Detect suspicious vote manipulation.
+Reduce spam visibility.
+Exclude removed content.
+Respect blocked and muted accounts.
+Avoid allowing a single account to dominate the feed.
+Account for freshness.
+Avoid suppressing opinions merely because they are unpopular.
+
+Downvotes must not automatically result in moderation action.
+
+9.4 Search
+
+Search must support:
+
+Post titles.
+Post body.
+Keywords.
+Categories.
+Relevant public comments.
+
+Filters:
+
+Latest.
+Popular.
+Category.
+Date range.
+
+Search must exclude:
+
+Deleted posts.
+Removed content.
+Private messages.
+Private account information.
+
+Search requests must be rate-limited.
+
+9.5 Pagination
+
+Use cursor-based pagination.
+
+The interface may implement infinite scrolling.
+
+The backend must load content in manageable batches.
+
+10. REPORTING SYSTEM
+10.1 Reportable Items
+
+Users can report:
+
+Posts.
+Comments.
+Replies.
+Polls.
+User profiles.
+Private messages, once messaging is introduced.
+10.2 Report Categories
+
+The report interface must include:
+
+Bullying or harassment.
+Hate speech.
+Doxxing.
+Personal information exposure.
+Threats and intimidation.
+Non-consensual intimate content.
+Sexual exploitation.
+Impersonation.
+Harmful allegations about identifiable individuals.
+Spam.
+Malicious links.
+Self-harm or immediate safety concerns.
+Other violations.
+10.3 Reporting Workflow
+User selects the Report option.
+User selects a report category.
+User may provide additional information.
+System creates a report ID.
+Report enters the moderation queue.
+System assigns a priority.
+Moderator reviews the content and relevant context.
+Moderator takes appropriate action.
+Decision is recorded.
+Reporter receives an appropriate status update.
+10.4 Report Prioritization
+Priority	Examples	Target first review
+Critical	Credible threats, exposed sensitive information, imminent safety concerns	1 hour
+High	Targeted harassment, serious hate speech, non-consensual intimate content	6 hours
+Normal	Personal attacks, impersonation, repeated spam	24 hours
+Low	Minor rule violations and non-urgent complaints	72 hours
+
+These are internal service targets, not guarantees.
+
+Critical reports must have an escalation path outside normal moderation queues.
+
+10.5 Multiple Reports
+
+Multiple independent reports may increase review priority.
+
+However:
+
+Report volume must not automatically establish a violation.
+Duplicate reports should be grouped.
+Suspicious reporting campaigns must be detected.
+Reports from new accounts must be assessed appropriately.
+False reports must not be used to harass other users.
+10.6 Reporter Privacy
+
+The reported user must not be able to identify the reporter through the reporting interface.
+
+Reports must only be accessible to authorized personnel.
+
+11. MODERATION SYSTEM
+11.1 Moderation Philosophy
+
+The platform must protect users without unnecessarily restricting legitimate expression.
+
+Allowed content includes:
+
+Criticism of college management.
+Criticism of college policies.
+Criticism of campus facilities.
+Discussions about academic problems.
+Unpopular opinions.
+Respectful disagreements.
+Constructive criticism.
+General campus experiences.
+Institutional accountability discussions.
+
+Disagreement must not be treated as harassment.
+
+Criticism of a person or institution must be assessed in context, distinguishing legitimate criticism from targeted abuse, threats, privacy violations and unlawful allegations.
+
+11.2 Prohibited Content
+
+The platform prohibits:
+
+Bullying.
+Targeted harassment.
+Hate speech.
+Doxxing.
+Revealing private information.
+Credible threats.
+Intimidation.
+Impersonation.
+Non-consensual intimate content.
+Sexual exploitation.
+Malicious spam.
+Repeated unwanted contact.
+Coordinated harassment.
+Content violating applicable law.
+11.3 Automated Moderation
+
+Automated detection must identify:
+
+Spam.
+Repeated content.
+Malicious links.
+Threatening language.
+Targeted harassment.
+Hate speech.
+Personal information exposure.
+Suspicious activity.
+Coordinated abuse signals.
+
+Automated systems must not independently make complex judgments about controversial opinions.
+
+11.4 Automated Actions
+
+The automated system may:
+
+Allow content.
+Flag content.
+Hold high-risk content temporarily.
+Remove obvious spam with appropriate review controls.
+Escalate urgent cases.
+Apply temporary protective restrictions where necessary.
+
+Permanent bans and serious account penalties must require human review.
+
+11.5 Human Moderation
+
+Moderators must evaluate:
+
+Context.
+Severity.
+Repetition.
+Targeting.
+Intent where reasonably ascertainable.
+Previous violations.
+Potential harm.
+Relevant community guidelines.
+11.6 Moderation Notifications
+
+Users must receive:
+
+Action taken.
+Relevant policy category.
+Explanation.
+Duration of restrictions.
+Appeal instructions.
+
+Moderation decisions must be recorded internally.
+
+12. VIOLATION AND PUNISHMENT SYSTEM
+12.1 Enforcement Table
+Violation	Initial action	Serious/repeated action
+Minor inappropriate behaviour	Warning	Temporary restriction
+Repeated spam	Remove content and warn	Posting suspension
+Personal attacks	Warning or removal	Temporary suspension
+Targeted harassment	Removal and suspension where warranted	Extended suspension or ban
+Hate speech	Removal and suspension where warranted	Permanent ban for severe/repeated cases
+Doxxing	Immediate restriction and safety review	Permanent ban where justified
+Credible threats	Immediate safety escalation	Suspension or permanent ban
+Impersonation	Removal and warning	Suspension for repeated misuse
+Non-consensual intimate content	Immediate removal and safety escalation	Permanent ban and appropriate legal escalation
+12.2 Progressive Enforcement
+
+Suggested default escalation for repeated minor violations:
+
+First violation: Warning.
+Second violation: 24-hour restriction.
+Third violation: 3-day restriction.
+Fourth violation: 7-day suspension.
+Further violations: 30-day suspension or permanent ban, depending on severity.
+
+These are guidelines, not automatic punishment rules.
+
+Severe misconduct may justify immediate suspension.
+
+12.3 Restriction Types
+
+The system must support:
+
+Read-only mode.
+Posting restriction.
+Comment restriction.
+Voting restriction.
+Messaging restriction.
+Temporary suspension.
+Permanent ban.
+12.4 Ban Evasion
+
+The platform must investigate users suspected of creating accounts to bypass restrictions.
+
+Use multiple risk signals.
+
+IP addresses, devices and behavioural similarity must not independently establish ban evasion.
+
+12.5 Appeals
+
+Users must be able to appeal moderation decisions.
+
+Requirements:
+
+Each moderation action receives an action ID.
+Users can submit an appeal.
+Appeals should be reviewed by a different moderator.
+Appeal decisions should be completed within seven days as an operational target.
+Users receive the decision and explanation.
+Incorrect decisions must be reversed.
+Appeals must be recorded.
+13. BLOCKING AND MUTING
+13.1 Blocking
+
+When a user blocks another account:
+
+The blocked account cannot initiate private messages.
+The blocked account cannot directly mention or interact with the blocker.
+The blocker's feed hides the blocked user's content.
+The blocked user receives no notification.
+Existing private conversations are disabled or hidden.
+Blocks remain effective after username changes.
+
+Blocking must be account-based internally.
+
+13.2 Shared Discussions
+
+Blocking must not unnecessarily disrupt discussions involving other users.
+
+The blocker should not see the blocked user's content.
+
+Other participants may continue interacting normally unless content violates platform rules.
+
+13.3 Muting
+
+Users may mute accounts.
+
+Muting should:
+
+Hide selected users' posts.
+Hide selected users' comments.
+Suppress notifications.
+Allow users to unmute at any time.
+
+Muted users must not be notified.
+
+13.4 Content Controls
+
+Users must be able to:
+
+Hide individual posts.
+Mute keywords.
+Mute topics.
+Hide sensitive content.
+Manage blocked accounts.
+Manage muted accounts.
+14. ANONYMOUS PRIVATE MESSAGING
+
+Release: Phase 2.
+
+14.1 Messaging Model
+
+Messaging will use anonymous identities.
+
+Users can send message requests without exposing their real-world identity.
+
+14.2 Messaging Features
+Message requests.
+Accept and reject options.
+Conversation list.
+Message history.
+Delete conversation from personal inbox.
+Block users.
+Report messages.
+Mute conversations.
+14.3 Privacy Rules
+Messages must never appear in public feeds.
+Email addresses must never be displayed.
+Internal account IDs must never be exposed.
+Only authorized systems may access message records for legitimate safety investigations.
+Message access must be logged where moderators access private content.
+
+The platform must not advertise end-to-end encryption unless it is actually implemented.
+
+14.4 Abuse Prevention
+
+Implement:
+
+Message rate limits.
+Message request restrictions.
+New-account messaging limits.
+Spam detection.
+Harassment detection.
+Reporting.
+Blocking.
+Temporary messaging restrictions.
+
+Users must be able to disable message requests entirely.
+
+15. POLLING SYSTEM
+15.1 Poll Creation
+
+Users can create polls containing:
+
+Question.
+Two to ten options.
+Optional description.
+Expiration time.
+Single-choice or multiple-choice configuration.
+15.2 Poll Rules
+One active vote per account per poll.
+Multiple-choice selections must respect configured limits.
+Poll expiration must be enforced.
+Expired polls must stop accepting votes.
+Poll creators cannot manipulate results.
+Vote changes must be configurable.
+Deleted polls must disappear from public views.
+15.3 Poll Results
+
+Display:
+
+Vote totals.
+Percentages.
+Total participants.
+Expiration status.
+
+Poll results must be protected against automated manipulation.
+
+16. NOTIFICATIONS
+16.1 Notification Types
+Replies to comments.
+Comments on posts.
+Mentions.
+Poll results.
+Message requests.
+Moderation decisions.
+Appeal outcomes.
+Account security alerts.
+16.2 Notification Controls
+
+Users must be able to:
+
+Enable or disable notification categories.
+Enable or disable email notifications.
+Enable or disable in-app notifications.
+Mute notifications from selected users.
+Mark notifications as read.
+Mark all notifications as read.
+16.3 Notification Reliability
+
+Implement:
+
+Duplicate suppression.
+Notification history.
+Delivery failure handling.
+Retry logic.
+Notification rate limiting.
+17. ANTI-SPAM AND ABUSE PREVENTION
+17.1 Initial Rate Limits
+
+Suggested starting limits:
+
+Action	Limit
+Posts	5 per hour
+Comments	20 per hour
+Replies	30 per hour
+Votes	60 per hour
+Reports	10 per hour
+Message requests	5 per hour
+OTP requests	3 per 15 minutes
+
+These are configurable initial limits.
+
+Additional limits may apply to new or suspicious accounts.
+
+17.2 Bot Protection
+
+Implement:
+
+CAPTCHA or equivalent risk-based challenges.
+Registration throttling.
+Automated activity detection.
+Rate limiting.
+Duplicate content detection.
+Suspicious login monitoring.
+
+Normal users should not encounter unnecessary CAPTCHA challenges.
+
+17.3 Abuse Detection
+
+Detect:
+
+Mass account creation.
+Spam campaigns.
+Coordinated voting.
+Mass reporting.
+Repeated harassment.
+Ban evasion.
+Automated scraping.
+Repeated unwanted messaging.
+
+Detection systems must generate review signals rather than automatically assume malicious intent.
+
+17.4 Internal Trust Score
+
+The platform may maintain a private risk or trust score using:
+
+Account age.
+Email verification.
+Previous policy violations.
+Spam signals.
+Suspicious activity.
+Legitimate platform usage.
+
+The score must not be public.
+
+It must not measure popularity, opinions or political beliefs.
+
+18. PRIVACY AND DATA PROTECTION
+18.1 Core Privacy Principle
+
+The platform provides public pseudonymity, not absolute anonymity.
+
+Users' email addresses and internal account information must remain private.
+
+18.2 Data Collection
+
+Collect only information required for:
+
+Authentication.
+Account recovery.
+Content creation.
+Moderation.
+Abuse prevention.
+Notifications.
+Security.
+Legal obligations.
+
+Do not collect unnecessary personal information.
+
+18.3 Database Separation
+
+Separate the following logical data areas:
+
+Account information.
+Credentials.
+Anonymous identities.
+Posts and comments.
+Moderation reports.
+Security logs.
+Notifications.
+Private messages.
+
+Public APIs must never expose internal account identifiers.
+
+18.4 Encryption
+Enforce HTTPS.
+Encrypt sensitive information at rest.
+Use secure password hashing.
+Encrypt backups.
+Secure API credentials.
+Rotate secrets.
+Restrict database access.
+Apply least-privilege access.
+18.5 Retention Policy
+
+Proposed starting schedule:
+
+Data	Retention
+Active account data	While account remains active
+Deleted account personal data	Delete or anonymize within 30 days, subject to lawful exceptions
+Security logs	90 days
+Moderation records	24 months, subject to legal review
+Closed reports	24 months
+Temporary deleted-content safety records	Up to 30 days unless an active case or lawful requirement justifies longer
+Backups	Rolling 30–90 days
+
+These periods must be reviewed against applicable law and actual operational needs.
+
+18.6 Account Deletion
+
+Users must be able to delete their accounts.
+
+The system must:
+
+Disable the account.
+Revoke active sessions.
+Stop notifications.
+Remove or anonymize personal information.
+Process associated posts according to the user's deletion preference and lawful retention requirements.
+Preserve only necessary records.
+Explain any retention exceptions.
+18.7 Privacy Policy
+
+The Privacy Policy must explain:
+
+What data is collected.
+Why data is collected.
+How data is stored.
+Who can access data.
+Retention periods.
+Third-party service providers.
+Account deletion.
+Legal disclosure procedures.
+User rights.
+Security incident handling.
+Limitations of anonymity.
+18.8 Third-Party Services
+
+External providers may be used for:
+
+Email delivery.
+Image storage.
+Analytics.
+Security monitoring.
+Error reporting.
+
+Requirements:
+
+Review provider privacy policies.
+Minimize transferred data.
+Avoid exposing user identities unnecessarily.
+Establish appropriate processor agreements.
+Do not sell personal data to advertisers.
+Avoid unnecessary third-party tracking.
+19. APPLICATION SECURITY
+19.1 Security Standards
+
+Use OWASP Application Security Verification Standard as a security verification baseline.
+
+The platform must protect against:
+
+SQL injection.
+Cross-site scripting.
+Cross-site request forgery where applicable.
+Broken access control.
+Authentication bypass.
+Session hijacking.
+Credential stuffing.
+Unauthorized API access.
+Insecure direct object references.
+Malicious file uploads.
+Replay attacks.
+Brute-force attacks.
+19.2 API Security
+Validate all incoming requests.
+Enforce backend authorization.
+Never rely exclusively on frontend permissions.
+Validate resource ownership.
+Apply rate limits.
+Use secure authentication.
+Restrict sensitive endpoints.
+Apply appropriate CORS policies.
+Avoid exposing internal error details.
+19.3 Session Management
+Secure, HTTP-only cookies.
+Appropriate SameSite configuration.
+Session rotation after authentication.
+Session expiration.
+Session revocation.
+Logout from all devices.
+Protection against session fixation.
+19.4 Security Monitoring
+
+Log:
+
+Failed logins.
+Password changes.
+Account recovery.
+Email changes.
+Moderator actions.
+Administrator actions.
+Account restrictions.
+Sensitive data access.
+Security incidents.
+
+Never log passwords, OTPs or unnecessary sensitive message contents.
+
+19.5 Backup and Disaster Recovery
+Automated database backups.
+Encrypted backups.
+Restricted backup access.
+Periodic restoration tests.
+Documented recovery procedures.
+Backup failure alerts.
+
+Initial targets:
+
+Recovery Point Objective: 24 hours.
+Recovery Time Objective: 8 hours.
+19.6 Security Testing
+
+Required before launch:
+
+Dependency scanning.
+Static code analysis.
+API security testing.
+Authentication testing.
+Authorization testing.
+File-upload testing.
+Vulnerability assessment.
+Independent security review.
+20. MODERATOR DASHBOARD
+20.1 Dashboard Overview
+
+Display:
+
+Pending reports.
+Critical reports.
+High-priority reports.
+Normal reports.
+Recently resolved reports.
+Suspended accounts.
+Restricted accounts.
+Appeals.
+Moderation statistics.
+20.2 Report Review
+
+Moderators must be able to:
+
+View reported content.
+View relevant context.
+View report category.
+Review previous violations.
+Add internal notes.
+Remove content.
+Issue warnings.
+Apply restrictions.
+Escalate reports.
+Resolve cases.
+20.3 Moderator Permissions
+
+Normal moderators:
+
+Review reports.
+Remove content.
+Issue warnings.
+Apply permitted restrictions.
+
+Senior moderators:
+
+Handle escalations.
+Review appeals.
+Review moderator actions.
+
+Administrators:
+
+Manage roles.
+Configure policies.
+Manage platform-wide settings.
+Review sensitive access requests.
+20.4 Audit Log
+
+Record:
+
+Moderator ID.
+Action.
+Target content or account.
+Timestamp.
+Reason.
+Previous state.
+New state.
+
+Audit records must be protected against unauthorized modification and deletion.
+
+20.5 Moderator Misconduct
+
+Users must be able to report moderator misconduct.
+
+Requirements:
+
+Moderators cannot investigate complaints against themselves.
+Senior administrators review serious complaints.
+Moderator privileges can be revoked.
+All privileged actions must be auditable.
+21. USER EXPERIENCE AND INTERFACE
+21.1 Design Philosophy
+
+The interface should be:
+
+Minimal.
+Modern.
+Fast.
+Responsive.
+Mobile-first.
+Accessible.
+Easy to navigate.
+
+The design should encourage reading and participation without unnecessary visual clutter.
+
+21.2 Main Navigation
+
+Recommended navigation:
+
+Home.
+Trending.
+Explore.
+Confessions.
+Polls.
+Notifications.
+Profile.
+21.3 Feed Card Design
+
+Each post card should contain:
+
+Anonymous username.
+Generated avatar.
+Category.
+Post title.
+Post content.
+Image preview.
+Publication time.
+Upvote.
+Downvote.
+Comment count.
+Share option.
+Report option.
+
+Confession posts must use the anonymous confession identity.
+
+21.4 Onboarding
+
+The onboarding process:
+
+Introduce the platform.
+Explain public anonymity.
+Explain private account information.
+Explain community guidelines.
+Confirm age eligibility.
+Generate anonymous identity.
+Allow the user to begin participating.
+21.5 User States
+
+Design dedicated states for:
+
+Empty feeds.
+Empty search results.
+No notifications.
+No saved posts.
+No messages.
+Loading.
+Network failure.
+Access denied.
+Suspended accounts.
+Restricted accounts.
+Deleted content.
+21.6 Accessibility
+
+Support:
+
+Keyboard navigation.
+Screen readers.
+Appropriate colour contrast.
+Accessible labels.
+Clear validation messages.
+Responsive layouts.
+Reduced-motion preferences where appropriate.
+21.7 User Feedback
+
+Provide a feedback mechanism for:
+
+Bugs.
+Feature suggestions.
+Privacy concerns.
+Moderation complaints.
+General feedback.
+22. TECHNICAL ARCHITECTURE
+22.1 Recommended Technology Stack
+Layer	Recommended choice
+Frontend	Next.js
+UI framework	React
+Language	TypeScript
+Styling	Tailwind CSS
+Backend	NestJS
+Database	PostgreSQL
+Cache	Redis
+Background jobs	Redis-backed queue
+File storage	S3-compatible storage
+Authentication	Server-managed sessions
+Search	PostgreSQL full-text search
+Email	Transactional email provider
+Deployment	Docker
+Monitoring	Application and infrastructure monitoring
+
+The technology stack is a recommendation, not a mandatory vendor commitment.
+
+22.2 Architecture Style
+
+Use a modular monolithic architecture for the MVP.
+
+Do not introduce microservices unnecessarily.
+
+Separate modules should include:
+
+Authentication.
+Accounts.
+Anonymous identity.
+Posts.
+Comments.
+Votes.
+Polls.
+Reports.
+Moderation.
+Notifications.
+Search.
+Messaging.
+Administration.
+
+Modules must have clear boundaries.
+
+22.3 Database Entities
+
+The database should include:
+
+Users.
+User credentials.
+User sessions.
+Anonymous profiles.
+Posts.
+Post media.
+Comments.
+Votes.
+Polls.
+Poll options.
+Poll votes.
+Reports.
+Moderation actions.
+Appeals.
+Blocks.
+Mutes.
+Notifications.
+Conversations.
+Messages.
+Audit logs.
+User settings.
+
+Internal user IDs must be separate from public usernames.
+
+22.4 Database Rules
+Use primary keys and foreign keys.
+Apply appropriate indexes.
+Use database transactions for voting and account-sensitive operations.
+Enforce unique email addresses.
+Enforce one active vote per account per item.
+Use soft deletion only where justified.
+Keep moderation history separate from public profile data.
+Prevent unauthorized cross-account data access.
+22.5 Caching
+
+Redis may be used for:
+
+Rate limiting.
+Feed caching.
+Temporary OTP state.
+Session-related caching.
+Background job coordination.
+
+Sensitive information must not be cached without appropriate security and expiration.
+
+22.6 Real-Time Communication
+
+MVP may use efficient polling for notification updates.
+
+Phase 2 may introduce:
+
+WebSockets.
+Server-sent events.
+Real-time message notifications.
+Live moderation status updates.
+22.7 Testing
+
+Mandatory testing:
+
+Unit tests.
+Integration tests.
+API tests.
+Authentication tests.
+Authorization tests.
+Database tests.
+UI tests.
+Mobile responsiveness tests.
+Load tests.
+Security tests.
+Moderation workflow tests.
+22.8 Environments
+
+Maintain separate:
+
+Development.
+Staging.
+Production.
+
+Use automated CI/CD pipelines.
+
+Production secrets must never be committed to source control.
+
+23. PERFORMANCE AND SCALABILITY
+23.1 Initial Performance Targets
+
+Recommended targets under normal operating conditions:
+
+Metric	Target
+Initial page response	Within 2.5 seconds at the 75th percentile
+Common API requests	Within 500 ms at the 95th percentile
+Feed loading	Within 2 seconds at the 95th percentile
+Search	Within 1.5 seconds at the 95th percentile
+Uptime	99.5% monthly target
+
+These targets must be measured under defined test conditions.
+
+23.2 Performance Requirements
+Optimize database queries.
+Use appropriate indexes.
+Paginate feeds.
+Compress images.
+Lazy-load media.
+Cache frequently accessed public content.
+Avoid unnecessary API requests.
+Monitor slow queries.
+Introduce a CDN where useful.
+23.3 Scalability
+
+The architecture must support growth in:
+
+Registered users.
+Concurrent users.
+Posts.
+Comments.
+Uploaded media.
+Notifications.
+Moderation reports.
+
+Initial architecture should prioritize simplicity and maintainability.
+
+24. LEGAL AND COMPLIANCE REQUIREMENTS
+24.1 Initial Jurisdiction
+
+The platform initially targets users in India.
+
+The operator must review applicable requirements before public launch.
+
+24.2 Data Protection
+
+The platform must assess and comply with the Digital Personal Data Protection Act, 2023, and the DPDP Rules, 2025, according to their actual commencement dates and applicability.
+
+Requirements include:
+
+Clear privacy notices.
+Appropriate lawful grounds for processing.
+Consent where required.
+Security safeguards.
+Data retention controls.
+User request handling.
+Data breach response.
+Appropriate service-provider agreements.
+
+The DPDP framework has phased commencement. The operator must verify the provisions in force at launch rather than assuming every provision is already operative.
+
+24.3 Age Eligibility
+
+Initial platform eligibility:
+
+Minimum age: 18 years.
+Users must confirm eligibility during registration.
+Underage users must not be permitted to register under the initial policy.
+A mechanism must exist for reporting suspected underage accounts.
+
+Age declaration is not equivalent to reliable age verification.
+
+Any future launch to minors requires a separate legal and safety review.
+
+24.4 Terms of Service
+
+Publish clear Terms of Service covering:
+
+Account responsibilities.
+User-generated content.
+Prohibited behaviour.
+Moderation rights.
+Suspension.
+Termination.
+Appeals.
+Account deletion.
+Privacy.
+Legal compliance.
+24.5 Grievance Handling
+
+Establish the legally required complaint-handling mechanism and grievance contact applicable to the platform's classification.
+
+Review applicable Indian IT Rules, including grievance and intermediary obligations, with qualified legal counsel.
+
+24.6 Government Requests
+Verify the validity of requests.
+Disclose only legally required information.
+Record the request.
+Restrict access to authorized personnel.
+Notify users where legally permitted.
+Maintain an appropriate legal request handling procedure.
+25. ANALYTICS AND COMMUNITY HEALTH
+25.1 Product Metrics
+
+Track:
+
+Registered users.
+Daily active users.
+Monthly active users.
+New registrations.
+Email verification completion.
+Posts per day.
+Comments per day.
+User retention.
+Poll participation.
+Search usage.
+Average meaningful interactions.
+25.2 Safety Metrics
+
+Track:
+
+Reports per 1,000 active users.
+Average report response time.
+Average resolution time.
+Repeat violation rate.
+Appeal rate.
+Appeal reversal rate.
+False-positive moderation rate.
+Repeat harassment incidents.
+Spam detection accuracy.
+Moderator workload.
+25.3 Privacy Metrics
+
+Track:
+
+Privacy complaints.
+Account deletion completion.
+Unauthorized access incidents.
+Sensitive data access.
+Security incidents.
+Retention policy compliance.
+25.4 Community Health Metrics
+
+Measure:
+
+User trust.
+Perceived anonymity.
+Moderation fairness.
+Discussion quality.
+User satisfaction.
+Repeat participation.
+Successful report resolution.
+
+Avoid treating raw engagement as the sole indicator of success.
+
+26. DEVELOPMENT ROADMAP
+Phase 1 – MVP
+
+Objective: Launch the essential anonymous social platform.
+
+Authentication
+Guest browsing.
+Email registration.
+Email verification.
+Disposable email blocking.
+Password management.
+Account recovery.
+Session management.
+Anonymous Identity
+Anonymous username generation.
+Anonymous profile.
+Username changes.
+Confession identity.
+Social Features
+Text posts.
+Post editing.
+Post deletion.
+Comments.
+Replies.
+Upvotes.
+Downvotes.
+Latest feed.
+Popular feed.
+Basic search.
+Categories.
+Saved posts.
+Safety
+Reporting.
+Basic spam detection.
+Basic content moderation.
+Moderator dashboard.
+Warnings.
+Temporary restrictions.
+Account suspension.
+Appeals.
+Account deletion.
+Security
+HTTPS.
+Secure password hashing.
+Backend authorization.
+Rate limiting.
+Audit logs.
+Database backups.
+Privacy Policy.
+Terms of Service.
+Phase 2 – Community and Safety
+
+Objective: Improve engagement and strengthen safety.
+
+Confessions improvements.
+Image uploads.
+Memes.
+Polls.
+Trending feed.
+Blocking.
+Muting.
+Notifications.
+Advanced reporting.
+Advanced automated moderation.
+Moderator permission levels.
+Advanced appeals.
+Anonymous private messaging.
+Suspicious activity detection.
+Advanced anti-spam.
+Improved search.
+Phase 3 – Improvements and Scaling
+
+Objective: Improve quality, performance and operational maturity.
+
+Advanced discovery algorithms.
+Improved recommendations.
+Moderation analytics.
+Coordinated abuse detection.
+Improved scraping protection.
+Advanced security monitoring.
+Performance optimization.
+Infrastructure scaling.
+Improved notification delivery.
+Multilingual support.
+Enhanced accessibility.
+27. ACCEPTANCE CRITERIA
+
+The MVP must satisfy the following before public launch.
+
+27.1 Guest Access
+Guests can browse public posts.
+Guests can read comments.
+Guests can search public content.
+Guests cannot participate without registering.
+27.2 Registration
+Users can register with any valid, non-disposable email.
+College email is not required.
+Student ID is not required.
+Email verification is mandatory.
+Disposable email domains are blocked.
+Passwords are securely hashed.
+Password recovery works.
+Session management works.
+27.3 Anonymity
+Anonymous usernames are generated.
+Real names are not publicly displayed.
+Emails are never publicly exposed.
+Confessions do not reveal normal usernames.
+Internal identity mappings are access-controlled.
+Public profiles do not expose sensitive information.
+27.4 Content
+Users can create posts.
+Users can edit their posts.
+Users can delete their posts.
+Users can comment and reply.
+Users can vote.
+Users can save posts.
+Users can report content.
+27.5 Moderation
+Moderators can review reports.
+Moderators can remove violating content.
+Moderators can issue warnings.
+Moderators can restrict accounts.
+Users can appeal decisions.
+Moderator actions are logged.
+Serious safety reports have an escalation procedure.
+27.6 Privacy and Security
+HTTPS is enforced.
+Backend authorization is implemented.
+Private account information is protected.
+Rate limiting is implemented.
+Account deletion works.
+Backups are configured.
+Security testing is completed.
+Privacy Policy is published.
+27.7 User Experience
+Mobile and desktop layouts work.
+Onboarding is complete.
+Community guidelines are accessible.
+Loading states are implemented.
+Error states are implemented.
+Accessibility requirements are addressed.
+28. EXPLICITLY OUT OF SCOPE
+
+The following functionality will not be included in the initial platform:
+
+Multiple college support.
+College email verification.
+Student ID verification.
+College administrator accounts.
+Inter-college discussions.
+Public real-name profiles.
+Public follower counts.
+Public user popularity rankings.
+Video uploads.
+Audio uploads.
+Live streaming.
+End-to-end encrypted messaging.
+Public personal reputation scores.
+Paid subscriptions.
+Advertising.
+Marketplace functionality.
+College management software.
+
+Future inclusion requires separate product and security reviews.
+
+29. FINAL PRODUCT DECISIONS
+
+These decisions are fixed for PRD Version 3.0.
+
+Decision	Final specification
+Number of colleges	One
+College verification	Not required
+College email	Not required
+Student ID	Not required
+Registration email	Any valid non-disposable email
+Email verification	Mandatory
+Guest browsing	Allowed
+Participation	Registration required
+Public real names	Never displayed
+Anonymous identity	System-generated
+Identity consistency	One persistent identity per account
+Confessions	Separate anonymous presentation
+Public follower count	Not supported
+Voting	Upvote and downvote
+Private messaging	Phase 2
+Polls	Phase 2
+Blocking	Phase 2
+Muting	Phase 2
+Moderation	Automated assistance plus human review
+Appeals	Supported
+Account deletion	Supported
+Initial age eligibility	18+
+Backend architecture	Modular monolith
+Database	PostgreSQL
+Cache	Redis
+Initial frontend	Next.js
+Initial backend	NestJS
+Initial jurisdiction	India
+30. PRODUCT VISION
+
+The platform should become the trusted anonymous social space for the college community.
+
+Students should be able to discuss their experiences, express opinions, share memes, ask questions, discuss academic problems, participate in polls, and interact with others without the pressure of revealing their real-world identities.
+
+The platform must not become an environment where anonymity enables harassment, threats, bullying, doxxing, impersonation or intimidation.
+
+The objective is not to eliminate disagreement.
+
+The objective is to distinguish:
+
+Criticism from harassment.
+Disagreement from personal attacks.
+Anonymous expression from identity abuse.
+Community discussion from targeted intimidation.
+Privacy from absolute immunity.
+
+Final guiding principle:
+
+"Your identity stays private. Your opinions stay yours. Your behaviour remains accountable."
+
+31. REFERENCE SYSTEMS AND IMPLEMENTATION PRINCIPLES
+
+The following established systems provide design references for this PRD. Their general product patterns are adapted to the single-college platform; their proprietary code, algorithms and internal systems are not copied.
+
+Reference	Product patterns adopted
+Reddit	Community feeds, voting, moderation queues, reports, moderator logs and appeals
+Discord	Automated moderation, spam filtering, account safety and user controls
+OWASP	Secure authentication, authorization, session management and application security
+PostgreSQL	Relational data integrity and transactional operations
+Redis	Caching, rate limiting and background job coordination
+
+Reference documentation:
+
+Reddit moderation and appeals: https://support.reddithelp.com/hc/en-us/articles/23511059871252-Content-Moderation-Enforcement-and-Appeals
+Reddit moderator tools: https://support.reddithelp.com/hc/en-us/articles/115002454126-What-kind-of-profile-moderation-tools-do-I-have
+Reddit Moderator Code of Conduct: https://redditinc.com/policies/moderator-code-of-conduct
+Discord Safety and Community Guidelines: https://discord.com/safety
+OWASP Application Security Verification Standard: https://owasp.org/www-project-application-security-verification-standard/
+OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/
+Indian Digital Personal Data Protection Act, 2023: https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf
+DPDP Rules, 2025: https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf
+
+Legal requirements must be checked against their applicable commencement dates and the platform's actual legal classification before launch.
+
+DOCUMENT CONTROL
+
+Document: Anonymous College Social Interaction Platform – Product Requirements Document
+
+Version: 3.0
+
+Status: Consolidated Product Requirements
+
+Scope: Single-College Anonymous Social Networking Platform
+
+Intended Use: Product planning, UI/UX design, architecture planning, software development, testing and launch preparation.
+
+End of Document.

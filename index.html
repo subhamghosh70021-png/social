@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#100E0E" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>ss-social — Anonymous Campus Community</title>
+    <meta name="description" content="A single-college anonymous social interaction platform uniting community feeds, nested discussions, confessions, polls, and transparent moderation." />
+    <meta property="og:title" content="ss-social — Anonymous Campus Community" />
+    <meta property="og:description" content="A single-college anonymous social interaction platform uniting community feeds, nested discussions, confessions, polls, and transparent moderation." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        if (localStorage.getItem('ss_social_theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
